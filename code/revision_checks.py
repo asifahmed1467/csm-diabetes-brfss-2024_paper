@@ -1,4 +1,4 @@
-"""Revision checks: re-derives the numbers added to the paper after review, from the result files only.
+"""Additional checks: re-derives the extra numbers of the paper (14 confirmed patterns, Table VIII, null counts) from the result files only.
 Usage (from the repository root):  python code/revision_checks.py
 Needs: reference_results/ (main run, 1,000-shuffle files, cond-unknown run) and reference_results_missing_income/.
 To check your own rerun, point MAIN, INC, CU, MT and MJ at your result folders."""

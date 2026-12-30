@@ -6,7 +6,7 @@ This repository holds **all the code** behind every number, table and figure in 
 Nothing here is tuned to match the paper: the notebook only runs the scripts and then compares **your** numbers with the numbers of the reference run (the numbers in the paper) (PASS or FAIL per row).
 
 ## Quick start (reviewers): three ways, from fastest
-1. **No data, 5 seconds:** `python code/revision_checks.py` from the repository root. It reads `reference_results/` and prints PASS or FAIL for every number added in the revision (14 confirmed patterns, 23.8% null rate, Table VIII, 43.1 / 0.07 / 78 null counts). Expected last line: `ALL PASS`. Needs only `numpy` and `pandas` (`pip install -r requirements.txt`).
+1. **No data, 5 seconds:** `python code/revision_checks.py` from the repository root. It reads `reference_results/` and prints PASS or FAIL for every additional number (14 confirmed patterns, 23.8% null rate, Table VIII, 43.1 / 0.07 / 78 null counts). Expected last line: `ALL PASS`. Needs only `numpy` and `pandas` (`pip install -r requirements.txt`).
 2. **Notebook, no data:** open `CSM_diabetes_BRFSS2024_full_reproduction_v2.ipynb` and run the first cell of Section 13 (13.1). Same check as in 1.
 3. **Full rerun with the BRFSS file:** set `RAW_CSV` in the first code cell and run all cells. Section 13 reruns the 1,000-shuffle experiments only if you set `RUN_1000 = True` (1 to 2 hours on 2 cores, same seed 2026 and same shuffles as the paper); otherwise it uses the stored results. A quick code test is `REV_B = 4`.
 
@@ -38,19 +38,19 @@ Run time on one core: about 5 minutes for the main analysis, 34 minutes for the 
 | `perm1000_worker.py`, `merge_perm1000.py` | The 1,000-shuffle version of `perm_test.py` (same seed 2026, same shuffles; the first 100 equal the old run). Gives the null counts in the paper: 43.1 Holm passes and 0.07 passes with the gap rule per shuffle, 78 in the real data. Outputs: `reference_results/perm_test_1000.json`, `perm_test_runs_1000.csv` |
 | `maxT1000_worker.py`, `merge1000.py` | The 1,000 shuffles of the max-statistic test, run in two ranges and then joined. This gives the Perm. column of Table VI in the paper (14 of 30 pass). Outputs: `reference_results/maxT_*_1000.*` |
 | `run_revision_experiments.py` | Runs `maxT1000_worker.py` and `perm1000_worker.py` on two cores and merges them (used by Section 13 of the notebook) |
-| `revision_checks.py` | Re-derives the numbers added in the revision (14 confirmed patterns, Table VIII, patterns without the built-in traits). Run `python code/revision_checks.py` from the repository root; it prints PASS or FAIL per line |
+| `revision_checks.py` | Re-derives the additional numbers (14 confirmed patterns, Table VIII, patterns without the built-in traits). Run `python code/revision_checks.py` from the repository root; it prints PASS or FAIL per line |
 | `ipw.py` | Reweighting check for missing data; Kish design effect; effective group sizes |
 | `calib_by_groups.py` | Null rate with 3, 5 and 7 groups (7.7%, 12.5%, 24.9%) |
 | `r2_sens.py` | Breslow-Day (R2) statistic divided by a design effect D, pipeline rerun |
 | `run_cond_unknown.py` | Adults with a "don't know", refused or missing condition answer removed (28 of 30 patterns remain) |
 | `rcheck_export.py`, `rcheck.R`, `rcheck_full.R`, `rcheck_summary.py` | Cross-check of the Rao-Scott tests in R (`survey` package, `svychisq`); needs R |
 
-## After the notebook: check the revision numbers
-Run `python code/revision_checks.py` from the repository root. It reads `reference_results/` and `reference_results_missing_income/` and prints PASS or FAIL for each number added in the revision.
+## After the notebook: check the additional numbers
+Run `python code/revision_checks.py` from the repository root. It reads `reference_results/` and `reference_results_missing_income/` and prints PASS or FAIL for each additional number.
 The notebook itself still runs the 100-shuffle versions (`PERM_B = 100`: 15 of 30 pass; 43.5 Holm passes per shuffle). The paper uses the 1,000-shuffle results, which are stored in `reference_results/maxT_*_1000.*` and `reference_results/perm_test_1000.json` (14 of 30 pass; 43.1 Holm passes per shuffle). Seed 2026 is the same, and the first 100 of the 1,000 shuffles equal the 100-shuffle run.
 
 ## Design choices and limits you should know about (all are stated or measured in the paper)
-1. **Thresholds are practical choices**, not derived: gap 0.10, minimum count 30, R2 gap 0.02, Holm 0.05. Table VII shows other values. They were kept fixed through all review rounds.
+1. **Thresholds are practical choices**, not derived: gap 0.10, minimum count 30, R2 gap 0.02, Holm 0.05. Table VII shows other values. They were kept fixed in all runs.
 2. **Complete-case analysis**: 27.3% of adults with diabetes are removed for a missing trait (income 18.7%). Reweighting changes no gap by more than 0.009; the missing-income rerun keeps 20 of the 30 patterns (the headline contrasts hold).
 3. **Group definition**: a condition counts only if the answer is "yes". "Don't know", refused and missing answers on the 7 condition questions (5.1% of adults) therefore count as "no condition". `run_cond_unknown.py` removes these adults: 28 of the 30 patterns remain.
 4. **The design-based test is too liberal** in the permutation null (23.8% of null p-values below 0.05 with 1,000 shuffles; 23.7% with 100). The cause is mainly small effective group sizes (COPD 79, CKD 103). This is why the Perm. column exists; the 16 patterns marked No (1,000 shuffles) are descriptive. The R `survey` package shows the same behaviour.
