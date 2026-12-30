@@ -1,0 +1,11 @@
+{
+ "real_both": 78,
+ "B": 1000,
+ "shuffles_with_any_pattern": 56,
+ "max_both": 3,
+ "mean_both": 0.072,
+ "max_holm_pass": 68,
+ "mean_holm_pass": 43.09,
+ "mean_gap_pass": 8.385,
+ "first100_identical": true
+}
